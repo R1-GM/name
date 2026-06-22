@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gretsa University — Class Attendance</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.4.0/dist/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#ffffff;--bg2:#f8f8f7;--bg3:#f1f0eb;
+    --text:#1a1a1a;--text2:#666;--text3:#999;
+    --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+    --radius:8px;--radius-lg:12px;
+    --success-bg:#ecfdf5;--success-txt:#065f46;
+    --warn-bg:#fffbeb;--warn-txt:#92400e;
+    --danger-bg:#fef2f2;--danger-txt:#991b1b;
+    --info-bg:#eff6ff;--info-txt:#1e40af;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#1c1c1a;--bg2:#242422;--bg3:#2c2c2a;
+      --text:#f0efe8;--text2:#a0a09a;--text3:#666;
+      --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+      --success-bg:#022c22;--success-txt:#6ee7b7;
+      --warn-bg:#1c1200;--warn-txt:#fbbf24;
+      --danger-bg:#1f0a0a;--danger-txt:#fca5a5;
+      --info-bg:#0a1628;--info-txt:#93c5fd;
+    }
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;padding:0}
+  .page{max-width:780px;margin:0 auto;padding:1.5rem 1rem 3rem}
+  .card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:520px){.grid2,.grid3{grid-template-columns:1fr}}
+  label{font-size:13px;color:var(--text2);display:block;margin-bottom:4px}
+  input,select{width:100%;padding:8px 10px;font-size:14px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none;font-family:inherit}
+  input:focus,select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.15)}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;font-size:14px;border-radius:var(--radius);cursor:pointer;font-family:inherit;font-weight:500;transition:opacity .15s,transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--text);color:var(--bg);border:none}
+  .btn-primary:hover{opacity:.85}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+  .btn-sec{background:none;border:0.5px solid var(--border2);color:var(--text)}
+  .btn-sec:hover{background:var(--bg2)}
+  .tabs{display:flex;gap:2px;border-bottom:0.5px solid var(--border);margin-bottom:1.25rem}
+  .tab{padding:8px 18px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-0.5px;font-family:inherit;display:inline-flex;align-items:center;gap:5px;transition:color .15s}
+  .tab.active{color:var(--text);border-bottom-color:var(--text);font-weight:500}
+  .tab:hover{color:var(--text)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:9px 10px;font-weight:500;font-size:12px;color:var(--text2);border-bottom:0.5px solid var(--border);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:0.5px solid var(--border);color:var(--text);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--bg2)}
+  .empty{text-align:center;padding:2.5rem;color:var(--text3);font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+  .stat{background:var(--bg2);border-radius:var(--radius);padding:.85rem 1rem;text-align:center}
+  .stat-n{font-size:26px;font-weight:500;color:var(--text)}
+  .stat-l{font-size:12px;color:var(--text2);margin-top:2px}
+  .badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;background:var(--success-bg);color:var(--success-txt);font-weight:500}
+  .section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.65rem;margin-top:1.1rem}
+  .section-title:first-of-type{margin-top:0}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 11px;border-radius:99px;font-weight:500}
+  .pill.live{background:var(--success-bg);color:var(--success-txt)}
+  .pill.connecting{background:var(--warn-bg);color:var(--warn-txt)}
+  .pill.offline{background:var(--danger-bg);color:var(--danger-txt)}
+  .sig-wrap{border:0.5px solid var(--border2);border-radius:var(--radius);overflow:hidden}
+  #sig-canvas{display:block;cursor:crosshair;background:var(--bg2);width:100%;height:120px}
+  .sig-btns{display:flex;gap:8px;padding:6px 10px;border-top:0.5px solid var(--border);background:var(--bg)}
+  .del-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:3px 7px;border-radius:4px;font-size:13px}
+  .del-btn:hover{color:var(--danger-txt);background:var(--danger-bg)}
+  .sig-thumb{border:0.5px solid var(--border);border-radius:3px;background:var(--bg2)}
+  .today-tag{font-size:10px;color:var(--text3);margin-left:5px;background:var(--bg2);padding:1px 6px;border-radius:99px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-logo{width:40px;height:40px;border-radius:var(--radius);background:var(--text);display:flex;align-items:center;justify-content:center}
+  .brand-logo i{color:var(--bg);font-size:20px}
+  .brand-text h1{font-size:15px;font-weight:600;color:var(--text)}
+  .brand-text p{font-size:12px;color:var(--text2)}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;flex-wrap:wrap;gap:8px}
+  .toolbar-left{display:flex;gap:8px;flex-wrap:wrap}
+  .toolbar-right{display:flex;gap:8px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+  .toast.show{opacity:1}
+  .mono{font-family:'SF Mono',Monaco,monospace;font-size:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo"><i class="ti ti-clipboard-check"></i></div>
+      <div class="brand-text">
+        <h1>Gretsa University</h1>
+        <p>Class Attendance System</p>
+      </div>
+    </div>
+    <span class="pill connecting" id="status-pill">
+      <i class="ti ti-loader" style="font-size:13px"></i>
+      <span id="status-txt">Connecting…</span>
+    </span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('form')"><i class="ti ti-pencil"></i> Sign in</button>
+    <button class="tab" onclick="showTab('register')"><i class="ti ti-table"></i> Register <span id="count-badge" style="font-size:11px;color:var(--text3);margin-left:2px">(…)</span></button>
+    <button class="tab" onclick="showTab('summary')"><i class="ti ti-chart-bar"></i> Summary</button>
+  </div>
+
+  <!-- ── SIGN IN ── -->
+  <div id="tab-form">
+    <div class="card">
+      <p class="section-title">Session details</p>
+      <div class="grid2" style="margin-bottom:12px">
+        <div><label>University</label><input id="f-uni" value="Gretsa University"></div>
+        <div><label>Campus</label><input id="f-campus" placeholder="e.g. Main Campus"></div>
+      </div>
+      <div class="grid3">
+        <div><label>Course code</label><input id="f-code" placeholder="e.g. BCBA 202"></div>
+        <div style="grid-column:span 2"><label>Course title</label><input id="f-title" placeholder="e.g. Business Statistics"></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-title">Student details</p>
+      <div class="grid2" style="margin-bottom:12px">
+        <div><label>Full name</label><input id="f-name" placeholder="Surname, First name"></div>
+        <div><label>Registration number</label><input id="f-reg" placeholder="e.g. GU/BCM/2022/001"></div>
+      </div>
+      <div style="margin-bottom:12px"><label>Date</label><input type="date" id="f-date"></div>
+      <p class="section-title">Electronic signature</p>
+      <div class="sig-wrap">
+        <canvas id="sig-canvas" height="120"></canvas>
+        <div class="sig-btns">
+          <span style="font-size:12px;color:var(--text3);flex:1;align-self:center"><i class="ti ti-writing"></i> Draw your signature above using mouse or finger</span>
+          <button class="btn btn-sec" style="font-size:12px;padding:4px 12px" onclick="clearSig()"><i class="ti ti-eraser"></i> Clear</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:.5rem">
+      <button class="btn btn-sec" onclick="resetForm()"><i class="ti ti-refresh"></i> Reset</button>
+      <button class="btn btn-primary" id="submit-btn" onclick="submitEntry()"><i class="ti ti-check"></i> Submit attendance</button>
+    </div>
+  </div>
+
+  <!-- ── REGISTER ── -->
+  <div id="tab-register" style="display:none">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input id="search" placeholder="Search name or reg. no…" style="width:210px;font-size:13px" oninput="renderTable()">
+        <select id="filter-date" style="width:160px;font-size:13px" onchange="renderTable()"><option value="">All dates</option></select>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-sec" onclick="exportCSV()"><i class="ti ti-download"></i> CSV</button>
+        <button class="btn btn-sec" onclick="printRegister()"><i class="ti ti-printer"></i> Print</button>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:auto">
+      <table>
+        <thead><tr><th>#</th><th>Date</th><th>Name</th><th>Reg. No.</th><th>Course</th><th>Campus</th><th>Signature</th><th></th></tr></thead>
+        <tbody id="reg-body"><tr><td colspan="8" class="empty"><i class="ti ti-loader"></i> Loading records…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── SUMMARY ── -->
+  <div id="tab-summary" style="display:none">
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="s-total">—</div><div class="stat-l">Total sign-ins</div></div>
+      <div class="stat"><div class="stat-n" id="s-today">—</div><div class="stat-l">Today</div></div>
+      <div class="stat"><div class="stat-n" id="s-courses">—</div><div class="stat-l">Courses</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:auto">
+      <table>
+        <thead><tr><th>Course code</th><th>Course title</th><th>Campus</th><th>Sign-ins</th></tr></thead>
+        <tbody id="sum-body"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /page -->
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyBKgUJKgX3oq-pdafkbreg_RVMtZYsb6BA",
+  authDomain: "gretsa2026.firebaseapp.com",
+  projectId: "gretsa2026",
+  storageBucket: "gretsa2026.firebasestorage.app",
+  messagingSenderId: "1012052700999",
+  appId: "1:1012052700999:web:fe41207f7774c4e79f2662"
+});
+const fsdb = firebase.firestore();
+
+let allRecords = [];
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('f-date').value = today;
+
+/* status */
+function setStatus(s){
+  const pill=document.getElementById('status-pill'),txt=document.getElementById('status-txt'),ic=pill.querySelector('i');
+  pill.className='pill '+s;
+  ic.className='ti ti-'+(s==='live'?'wifi':s==='connecting'?'loader':'wifi-off');
+  txt.textContent=s==='live'?'Live — syncing':s==='connecting'?'Connecting…':'Connection error';
+}
+
+/* listener */
+fsdb.collection('attendance').orderBy('timestamp','desc').onSnapshot(snap=>{
+  allRecords=snap.docs.map(d=>({id:d.id,...d.data()}));
+  document.getElementById('count-badge').textContent=`(${allRecords.length})`;
+  setStatus('live');
+  const at=document.querySelector('.tab.active');
+  if(at){const t=at.textContent.toLowerCase();if(t.includes('register')){populateDateFilter();renderTable();}if(t.includes('summary'))renderSummary();}
+},err=>{setStatus('offline');toast('Sync error: '+err.message,'warn');});
+
+/* signature */
+const canvas=document.getElementById('sig-canvas'),ctx=canvas.getContext('2d');
+let drawing=false,hasSig=false;
+function resizeCanvas(){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=r.width*dpr;canvas.height=r.height*dpr;ctx.scale(dpr,dpr);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';}
+function getPos(e){const r=canvas.getBoundingClientRect(),s=e.touches?e.touches[0]:e;return{x:s.clientX-r.left,y:s.clientY-r.top};}
+canvas.addEventListener('mousedown',e=>{drawing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+canvas.addEventListener('mousemove',e=>{if(!drawing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasSig=true;});
+canvas.addEventListener('mouseup',()=>drawing=false);
+canvas.addEventListener('mouseleave',()=>drawing=false);
+canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasSig=true;},{passive:false});
+canvas.addEventListener('touchend',()=>drawing=false);
+window.addEventListener('load',resizeCanvas);
+window.addEventListener('resize',resizeCanvas);
+function clearSig(){resizeCanvas();hasSig=false;}
+
+/* submit */
+async function submitEntry(){
+  const uni=v('f-uni'),campus=v('f-campus'),code=v('f-code'),title=v('f-title'),name=v('f-name'),reg=v('f-reg'),date=v('f-date');
+  if(!campus||!code||!title||!name||!reg||!date){toast('Please fill in all required fields.','warn');return;}
+  if(!hasSig){toast('Please draw your electronic signature.','warn');return;}
+  if(allRecords.find(r=>r.reg===reg&&r.date===date&&r.code===code)){toast('Already signed in for this session today.','warn');return;}
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;btn.innerHTML='<i class="ti ti-loader"></i> Saving…';
+  try{
+    await fsdb.collection('attendance').add({uni,campus,code,title,name,reg,date,sig:canvas.toDataURL('image/png'),timestamp:firebase.firestore.FieldValue.serverTimestamp()});
+    toast('Attendance recorded successfully!');
+    document.getElementById('f-name').value='';
+    document.getElementById('f-reg').value='';
+    clearSig();
+  }catch(e){toast('Save failed: '+e.message,'warn');}
+  finally{btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i> Submit attendance';}
+}
+function v(id){return document.getElementById(id).value.trim();}
+
+/* tabs */
+function showTab(t){
+  ['form','register','summary'].forEach(id=>document.getElementById('tab-'+id).style.display=id===t?'block':'none');
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['form','register','summary'][i]===t));
+  if(t==='register'){populateDateFilter();renderTable();}
+  if(t==='summary')renderSummary();
+}
+
+/* table */
+function fmtDate(d){if(!d)return'';const[y,m,day]=d.split('-');return`${parseInt(day)} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1]} ${y}`;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function populateDateFilter(){
+  const sel=document.getElementById('filter-date'),cur=sel.value;
+  const dates=[...new Set(allRecords.map(r=>r.date))].sort().reverse();
+  sel.innerHTML='<option value="">All dates</option>'+dates.map(d=>`<option value="${d}"${d===cur?' selected':''}>${fmtDate(d)}</option>`).join('');
+}
+
+function renderTable(){
+  const q=(document.getElementById('search').value||'').toLowerCase(),fd=document.getElementById('filter-date').value;
+  const rows=allRecords.filter(r=>(!q||(r.name||'').toLowerCase().includes(q)||(r.reg||'').toLowerCase().includes(q))&&(!fd||r.date===fd));
+  const tbody=document.getElementById('reg-body');
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="8" class="empty">No records match.</td></tr>`;return;}
+  tbody.innerHTML=rows.map((r,i)=>`<tr>
+    <td style="color:var(--text3);font-size:12px">${i+1}</td>
+    <td style="white-space:nowrap">${fmtDate(r.date)}${r.date===today?'<span class="today-tag">Today</span>':''}</td>
+    <td style="font-weight:500">${esc(r.name)}</td>
+    <td class="mono">${esc(r.reg)}</td>
+    <td><span style="font-weight:500">${esc(r.code)}</span><br><span style="font-size:12px;color:var(--text2)">${esc(r.title)}</span></td>
+    <td style="font-size:12px;color:var(--text2)">${esc(r.campus)}</td>
+    <td>${r.sig?`<img src="${r.sig}" class="sig-thumb" width="80" height="28" alt="signature">`:'—'}</td>
+    <td><button class="del-btn" onclick="deleteEntry('${r.id}')" title="Remove"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join('');
+}
+
+async function deleteEntry(id){
+  if(!confirm('Remove this attendance record? This cannot be undone.'))return;
+  try{await fsdb.collection('attendance').doc(id).delete();toast('Record removed.');}
+  catch(e){toast('Delete failed: '+e.message,'warn');}
+}
+
+/* summary */
+function renderSummary(){
+  document.getElementById('s-total').textContent=allRecords.length;
+  document.getElementById('s-today').textContent=allRecords.filter(r=>r.date===today).length;
+  document.getElementById('s-courses').textContent=new Set(allRecords.map(r=>r.code)).size;
+  const map={};
+  allRecords.forEach(r=>{if(!map[r.code])map[r.code]={code:r.code,title:r.title,campus:r.campus,count:0};map[r.code].count++;});
+  const rows=Object.values(map).sort((a,b)=>b.count-a.count);
+  document.getElementById('sum-body').innerHTML=rows.length
+    ?rows.map(r=>`<tr><td class="mono" style="font-weight:500">${esc(r.code)}</td><td>${esc(r.title)}</td><td style="font-size:12px;color:var(--text2)">${esc(r.campus)}</td><td><span class="badge">${r.count} student${r.count!==1?'s':''}</span></td></tr>`).join('')
+    :'<tr><td colspan="4" class="empty">No data yet.</td></tr>';
+}
+
+/* export */
+function exportCSV(){
+  if(!allRecords.length){toast('No records to export.','warn');return;}
+  const fd=document.getElementById('filter-date').value;
+  const rows=allRecords.filter(r=>!fd||r.date===fd);
+  const csv=[['Date','University','Campus','Course Code','Course Title','Student Name','Reg. Number'].join(','),
+    ...rows.map(r=>[r.date,r.uni,r.campus,r.code,r.title,r.name,r.reg].map(val=>`"${(val||'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=`gretsa_attendance_${fd||'all'}.csv`;a.click();
+}
+
+/* print */
+function printRegister(){
+  const fd=document.getElementById('filter-date').value;
+  const rows=allRecords.filter(r=>!fd||r.date===fd).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const ref=rows[0]||{};
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Attendance Register — Gretsa University</title>
+  <style>body{font-family:Arial,sans-serif;font-size:12px;padding:24px;color:#111}
+  h2{font-size:16px;margin-bottom:4px}p{color:#555;margin-bottom:16px;font-size:12px}
+  table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:7px 9px;text-align:left}
+  th{background:#f0f0f0;font-weight:600;font-size:11px}img{max-width:90px;max-height:30px}
+  .footer{margin-top:20px;font-size:11px;color:#aaa;text-align:right}</style></head><body>
+  <h2>Gretsa University — Class Attendance Register</h2>
+  <p>${esc(ref.uni||'Gretsa University')} &nbsp;|&nbsp; ${esc(ref.campus||'')} &nbsp;|&nbsp; ${esc(ref.code||'')} — ${esc(ref.title||'')} &nbsp;|&nbsp; ${fd?fmtDate(fd):'All dates'}</p>
+  <table><thead><tr><th>#</th><th>Date</th><th>Full Name</th><th>Reg. No.</th><th>Course</th><th>Signature</th></tr></thead>
+  <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.date||''}</td><td>${esc(r.name)}</td><td>${esc(r.reg)}</td><td>${esc(r.code)}</td><td>${r.sig?`<img src="${r.sig}">`:'—'}</td></tr>`).join('')}</tbody></table>
+  <div class="footer">Printed: ${new Date().toLocaleString()} &nbsp;·&nbsp; Total: ${rows.length} student(s)</div>
+  </body></html>`);
+  w.document.close();w.print();
+}
+
+function resetForm(){['f-campus','f-code','f-title','f-name','f-reg'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-date').value=today;clearSig();}
+
+function toast(msg,type){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.background=type==='warn'?'#92400e':'#1a1a1a';
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200);
+}
+</script>
+</body>
+</html>
